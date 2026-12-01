@@ -39,12 +39,14 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 
 ## 快速开始
 
-1. 运行已构建的 `dist\SelectTrans.exe`（构建方法见下方），托盘会出现蓝色「译」图标。
+1. 从 [Releases](https://github.com/suboy1219/SelectTrans/releases/latest) 下载 `SelectTrans-v0.1.1-win-x64.zip`，解压并运行 `SelectTrans.exe`，托盘会出现蓝色「译」图标。此版本自带运行时，无需安装 .NET。也可按下方说明自行构建。
 2. 在浏览器、Word、记事本等任意应用中选中一段文字。
 3. 按 `Ctrl+Alt+T`，译文会显示在鼠标旁。
 4. 右键托盘图标 →「设置」，可配置接口、语言、热键、主题和开机启动。
 
 第一次启动默认使用 **MyMemory** 公共接口，不需要 Key。它的免费额度有限，长期使用建议换成自己的翻译接口。
+
+体积更小的 `SelectTrans-v0.1.1-win-x64-framework-dependent.zip` 需要安装 .NET 10 Desktop Runtime。发布附件中的 `SHA256SUMS.txt` 可用于校验下载文件。版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 翻译接口
 
@@ -116,7 +118,7 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile
 要生成不依赖本机运行时的版本：
 
 ```powershell
-dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true -o dist
+dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
 
 ## 已知限制

@@ -41,12 +41,14 @@ Select text in any Windows application, press a hotkey, and get an instant trans
 
 ## Quick Start
 
-1. Run the built `dist\SelectTrans.exe` (see Build below). A blue **译** icon appears in the notification area.
+1. Download `SelectTrans-v0.1.1-win-x64.zip` from [Releases](https://github.com/suboy1219/SelectTrans/releases/latest), extract it, and run `SelectTrans.exe`. A blue **译** icon appears in the notification area. This package includes the runtime; no .NET installation is required. You can also build from source as described below.
 2. Select text in a browser, Word, Notepad, or another application.
 3. Press `Ctrl+Alt+T`; the translation appears near the cursor.
 4. Right-click the tray icon and choose **设置** (Settings) to configure the endpoint, languages, hotkey, theme, and start-up behavior.
 
 The first run uses the public **MyMemory** endpoint without a key. Its free quota is limited, so a dedicated translation endpoint is recommended for regular use.
+
+The smaller `SelectTrans-v0.1.1-win-x64-framework-dependent.zip` requires .NET 10 Desktop Runtime. Use the attached `SHA256SUMS.txt` to verify downloads. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Translation Endpoint
 
@@ -120,7 +122,7 @@ The single-file build is written to `dist\SelectTrans.exe` and is about 300 KB. 
 For a build that does not require the runtime to be installed:
 
 ```powershell
-dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true -o dist
+dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
 
 ## Known Limitations
