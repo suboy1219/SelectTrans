@@ -1,0 +1,183 @@
+{
+  "product": "selecttrans",
+  "name": "划词译",
+  "platform": "douyin",
+  "lang": "zh",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "voice": {
+    "name": "zh-CN-YunxiNeural",
+    "rate": "+14%",
+    "pitch": "-1Hz",
+    "volume": "+0%"
+  },
+  "cover_scene": "reveal",
+  "cover_offset": 1.6,
+  "scenes": [
+    {
+      "id": "pain",
+      "kicker": "01  /  外文资料",
+      "headline": "切来切去，\n思路断了",
+      "vo": "查外文资料时，复制，切网页，再粘贴，思路总是被打断。",
+      "sub": "复制 · 切网页 · 再粘贴\n思路总是被打断。",
+      "min": 5.0,
+      "visual": "pain",
+      "accent": "#FF9B62",
+      "demo": {
+        "tabs": [
+          "原文",
+          "翻译",
+          "笔记"
+        ],
+        "title": "THE QUIET INTERFACE",
+        "lines": [
+          "Good tools reduce the distance between thought and action.",
+          "Select any sentence to explore its meaning.",
+          "A quiet interface should stay out of the way.",
+          "Translation should feel immediate."
+        ],
+        "highlight": 1,
+        "callout": "复制  →  切走  →  粘贴"
+      },
+      "audio": 4.959,
+      "vo_at": 0.62,
+      "dur": 6.109,
+      "start": 0.0
+    },
+    {
+      "id": "reveal",
+      "kicker": "02  /  认识划词译",
+      "headline": "选中文字，\n译文就在旁边",
+      "vo": "划词译，让翻译回到光标旁边。选中文字，按下快捷键，译文立刻出现。",
+      "sub": "选中文字，按下快捷键\n译文立刻出现。",
+      "min": 5.8,
+      "visual": "reveal",
+      "accent": "#5B9DFF",
+      "demo": {
+        "brand": "划词译",
+        "hotkey": "Ctrl + Alt + T",
+        "tagline": "SELECT. PRESS. TRANSLATED."
+      },
+      "audio": 6.047,
+      "vo_at": 0.62,
+      "dur": 7.197,
+      "start": 6.109
+    },
+    {
+      "id": "panes",
+      "kicker": "03  /  双栏对照",
+      "headline": "原文和译文，\n一起看",
+      "vo": "原文和译文左右并排，高度一致，滚动同步，对照阅读更轻松。",
+      "sub": "左右并排 · 高度一致\n滚动同步，对照更轻松。",
+      "min": 6.0,
+      "visual": "panes",
+      "accent": "#57D6C7",
+      "demo": {
+        "meta": "英语 → 简体中文 · 示例",
+        "source": "Select text in any app.\nPress the hotkey.\n\nRead source and translation\nside by side.",
+        "translation": "在任意应用中选中文字。\n按下快捷键。\n\n原文和译文\n左右对照。",
+        "copy": "复制译文",
+        "settings": "设置"
+      },
+      "audio": 4.748,
+      "vo_at": 0.62,
+      "dur": 6.0,
+      "start": 13.306
+    },
+    {
+      "id": "themes",
+      "kicker": "04  /  四套主题",
+      "headline": "换一种主题，\n换一种心情",
+      "vo": "深色，浅色，暖纸，雾蓝，四套弹窗主题，随时切换。",
+      "sub": "深色 · 浅色 · 暖纸 · 雾蓝\n随心切换。",
+      "min": 5.6,
+      "visual": "themes",
+      "accent": "#E7B96A",
+      "demo": {
+        "labels": [
+          "深色 / Dark",
+          "浅色 / Light",
+          "暖纸 / Warm",
+          "雾蓝 / Mist"
+        ]
+      },
+      "audio": 5.403,
+      "vo_at": 0.62,
+      "dur": 6.553,
+      "start": 19.306
+    },
+    {
+      "id": "apps",
+      "kicker": "05  /  随处可用",
+      "headline": "浏览器、文档、聊天\n在哪都能译",
+      "vo": "浏览器，文档，聊天窗口，选中文字就能翻译。托盘还支持翻译剪贴板。",
+      "sub": "浏览器 · 文档 · 聊天窗口\n随处划词，随时翻译。",
+      "min": 6.0,
+      "visual": "apps",
+      "accent": "#68D391",
+      "demo": {
+        "labels": [
+          "浏览器",
+          "文档",
+          "聊天"
+        ],
+        "hotkey": "Ctrl + Alt + T",
+        "tray": [
+          "翻译剪贴板",
+          "暂停热键",
+          "设置"
+        ]
+      },
+      "audio": 6.287,
+      "vo_at": 0.62,
+      "dur": 7.437,
+      "start": 25.859
+    },
+    {
+      "id": "privacy",
+      "kicker": "06  /  轻量可控",
+      "headline": "接口自己掌控，\n不抢当前焦点",
+      "vo": "接口和密钥自己掌控，取词后恢复剪贴板，不抢焦点，也没有多余打扰。",
+      "sub": "接口自己掌控\n剪贴板恢复 · 不抢焦点",
+      "min": 6.0,
+      "visual": "privacy",
+      "accent": "#A78BFA",
+      "demo": {
+        "endpoint": "https://your-endpoint.example",
+        "key": "••••••••••••••••",
+        "toggles": [
+          "恢复剪贴板",
+          "随 Windows 启动",
+          "四套主题"
+        ],
+        "note": "密钥只保存在本机"
+      },
+      "audio": 5.206,
+      "vo_at": 0.62,
+      "dur": 6.356,
+      "start": 33.296
+    },
+    {
+      "id": "cta",
+      "kicker": "07  /  现在就试",
+      "headline": "把翻译，\n放回手边",
+      "vo": "划词译，Windows 免费开源。到 GitHub 搜索 SelectTrans，马上试试。",
+      "sub": "GitHub 搜索 SelectTrans\nWindows 10 / 11",
+      "min": 5.8,
+      "visual": "cta",
+      "accent": "#5B9DFF",
+      "demo": {
+        "brand": "划词译",
+        "repo": "github.com/suboy1219/SelectTrans",
+        "platform": "Windows 10 / 11",
+        "badge": "免费 · 开源"
+      },
+      "audio": 5.558,
+      "vo_at": 0.62,
+      "dur": 6.708,
+      "start": 39.652
+    }
+  ],
+  "total": 46.36
+}

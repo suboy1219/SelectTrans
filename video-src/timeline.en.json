@@ -1,0 +1,183 @@
+{
+  "product": "selecttrans",
+  "name": "SelectTrans",
+  "platform": "youtube-shorts",
+  "lang": "en",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "voice": {
+    "name": "en-US-AndrewNeural",
+    "rate": "+6%",
+    "pitch": "+0Hz",
+    "volume": "+0%"
+  },
+  "cover_scene": "reveal",
+  "cover_offset": 1.6,
+  "scenes": [
+    {
+      "id": "pain",
+      "kicker": "01  /  THE PROBLEM",
+      "headline": "Lost in translation,\nnot in words",
+      "vo": "You find the perfect article. Then you lose the thread, copying, switching tabs, and pasting.",
+      "sub": "Copy. Switch tabs. Paste.\nYour train of thought is gone.",
+      "min": 5.0,
+      "visual": "pain",
+      "accent": "#FF9B62",
+      "demo": {
+        "tabs": [
+          "Article",
+          "Translate",
+          "Notes"
+        ],
+        "title": "THE QUIET INTERFACE",
+        "lines": [
+          "Good tools reduce the distance between thought and action.",
+          "Select any sentence to explore its meaning.",
+          "A quiet interface should stay out of the way.",
+          "Translation should feel immediate."
+        ],
+        "highlight": 1,
+        "callout": "COPY  →  SWITCH  →  PASTE"
+      },
+      "audio": 5.414,
+      "vo_at": 0.62,
+      "dur": 6.564,
+      "start": 0.0
+    },
+    {
+      "id": "reveal",
+      "kicker": "02  /  MEET SELECTTRANS",
+      "headline": "Select. Press.\nTranslated.",
+      "vo": "SelectTrans puts translation right next to your cursor. Select text, press the shortcut, and it is there.",
+      "sub": "Select text. Press the hotkey.\nTranslation appears beside it.",
+      "min": 5.8,
+      "visual": "reveal",
+      "accent": "#5B9DFF",
+      "demo": {
+        "brand": "SelectTrans",
+        "hotkey": "Ctrl + Alt + T",
+        "tagline": "SELECT. PRESS. TRANSLATED."
+      },
+      "audio": 5.76,
+      "vo_at": 0.62,
+      "dur": 6.91,
+      "start": 6.564
+    },
+    {
+      "id": "panes",
+      "kicker": "03  /  SIDE BY SIDE",
+      "headline": "Source and target,\nin one view",
+      "vo": "Source and translation sit side by side, at the same height, with synchronized scrolling.",
+      "sub": "Side by side. Equal height.\nScroll together.",
+      "min": 6.0,
+      "visual": "panes",
+      "accent": "#57D6C7",
+      "demo": {
+        "meta": "Français → English · Demo",
+        "source": "Sélectionnez du texte.\nAppuyez sur le raccourci.\n\nLisez la source et la traduction\ncôte à côte.",
+        "translation": "Select text.\nPress the hotkey.\n\nRead source and translation\nside by side.",
+        "copy": "Copy translation",
+        "settings": "Settings"
+      },
+      "audio": 4.826,
+      "vo_at": 0.62,
+      "dur": 6.0,
+      "start": 13.474
+    },
+    {
+      "id": "themes",
+      "kicker": "04  /  FOUR THEMES",
+      "headline": "A theme for\nyour mood",
+      "vo": "Choose Dark, Light, Warm Paper, or Mist Blue. Four popup themes, one click away.",
+      "sub": "Dark. Light. Warm Paper. Mist Blue.\nPick your mood.",
+      "min": 5.6,
+      "visual": "themes",
+      "accent": "#E7B96A",
+      "demo": {
+        "labels": [
+          "Dark",
+          "Light",
+          "Warm Paper",
+          "Mist Blue"
+        ]
+      },
+      "audio": 5.343,
+      "vo_at": 0.62,
+      "dur": 6.493,
+      "start": 19.474
+    },
+    {
+      "id": "apps",
+      "kicker": "05  /  ANYWHERE",
+      "headline": "Browser, docs,\nchat. Anywhere.",
+      "vo": "Use it in your browser, documents, and chat windows. The tray also translates clipboard text.",
+      "sub": "Browser. Documents. Chats.\nSelect, press, translate.",
+      "min": 6.0,
+      "visual": "apps",
+      "accent": "#68D391",
+      "demo": {
+        "labels": [
+          "Browser",
+          "Documents",
+          "Chat"
+        ],
+        "hotkey": "Ctrl + Alt + T",
+        "tray": [
+          "Translate clipboard",
+          "Pause hotkey",
+          "Settings"
+        ]
+      },
+      "audio": 5.516,
+      "vo_at": 0.62,
+      "dur": 6.666,
+      "start": 25.967
+    },
+    {
+      "id": "privacy",
+      "kicker": "06  /  YOUR CONTROL",
+      "headline": "Your endpoint.\nYour clipboard.",
+      "vo": "Bring your own translation endpoint. Restore your clipboard after capture. No focus stealing, no extra noise.",
+      "sub": "Your endpoint. Your key.\nClipboard restored. No focus stolen.",
+      "min": 6.0,
+      "visual": "privacy",
+      "accent": "#A78BFA",
+      "demo": {
+        "endpoint": "https://your-endpoint.example",
+        "key": "••••••••••••••••",
+        "toggles": [
+          "Restore clipboard",
+          "Start with Windows",
+          "Four themes"
+        ],
+        "note": "Your key stays on this device"
+      },
+      "audio": 6.298,
+      "vo_at": 0.62,
+      "dur": 7.448,
+      "start": 32.633
+    },
+    {
+      "id": "cta",
+      "kicker": "07  /  TRY IT",
+      "headline": "Translation,\nwithin reach",
+      "vo": "SelectTrans is free and open source for Windows. Find it on GitHub and try it today.",
+      "sub": "GitHub: suboy1219 / SelectTrans\nWindows 10 and 11",
+      "min": 5.8,
+      "visual": "cta",
+      "accent": "#5B9DFF",
+      "demo": {
+        "brand": "SelectTrans",
+        "repo": "github.com/suboy1219/SelectTrans",
+        "platform": "Windows 10 / 11",
+        "badge": "FREE · OPEN SOURCE"
+      },
+      "audio": 5.083,
+      "vo_at": 0.62,
+      "dur": 6.233,
+      "start": 40.081
+    }
+  ],
+  "total": 46.314
+}
