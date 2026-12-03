@@ -8,6 +8,9 @@ internal sealed class TrayContext : ApplicationContext
     private readonly NotifyIcon _tray;
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _pauseItem;
+    private readonly ToolStripMenuItem _updateItem;
+    private readonly System.Windows.Forms.Timer _updateTimer;
+    private readonly CancellationTokenSource _lifetime = new();
     private readonly HotkeyManager _hotkey = new();
     private readonly PopupForm _popup;
     private AppSettings _settings;
@@ -15,6 +18,9 @@ internal sealed class TrayContext : ApplicationContext
     private SettingsForm? _settingsForm;
     private CancellationTokenSource? _cts;
     private bool _pauseEventGuard;
+    private string? _updateUrl;
+    private bool _checkingUpdates;
+    private bool _updateBalloonPending;
 
     public TrayContext()
     {
@@ -39,6 +45,9 @@ internal sealed class TrayContext : ApplicationContext
         _pauseItem.CheckedChanged += OnPauseChanged;
         _menu.Items.Add(_pauseItem);
         _menu.Items.Add("打开数据目录", null, (_, _) => BeginInvokeUi(OpenDataDir));
+        _updateItem = new ToolStripMenuItem("检查更新…");
+        _updateItem.Click += (_, _) => BeginInvokeUi(OnUpdateMenuClick);
+        _menu.Items.Add(_updateItem);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add("退出", null, (_, _) => BeginInvokeUi(ExitApp));
 
@@ -50,6 +59,7 @@ internal sealed class TrayContext : ApplicationContext
             Visible = true
         };
         _tray.DoubleClick += (_, _) => BeginInvokeUi(OpenSettings);
+        _tray.BalloonTipClicked += (_, _) => OnUpdateBalloonClicked();
 
         if (!StartupManager.TrySetEnabled(_settings.StartWithWindows, out string startupError))
         {
@@ -80,6 +90,14 @@ internal sealed class TrayContext : ApplicationContext
             };
             timer.Start();
         }
+
+        _updateTimer = new System.Windows.Forms.Timer { Interval = firstRun ? 8000 : 6000 };
+        _updateTimer.Tick += (_, _) =>
+        {
+            _updateTimer.Stop();
+            _ = CheckForUpdatesAsync(manual: false);
+        };
+        _updateTimer.Start();
     }
 
     private void BeginInvokeUi(Action action)
@@ -330,6 +348,127 @@ internal sealed class TrayContext : ApplicationContext
         _tray.Text = $"划词译 — 选中文字后按 {_settings.Hotkey}";
     }
 
+    private void OnUpdateMenuClick()
+    {
+        if (_updateUrl is { } url)
+        {
+            OpenUrl(url);
+            return;
+        }
+
+        _ = CheckForUpdatesAsync(manual: true);
+    }
+
+    private void OnUpdateBalloonClicked()
+    {
+        if (_updateBalloonPending && _updateUrl is { } url)
+        {
+            OpenUrl(url);
+        }
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_checkingUpdates)
+        {
+            return;
+        }
+
+        _checkingUpdates = true;
+        _updateItem.Enabled = false;
+        _updateItem.Text = "正在检查更新…";
+
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            UpdateInfo? update = await UpdateChecker.CheckAsync(timeout.Token);
+            if (update is null)
+            {
+                Log.Info($"检查更新：当前已是最新版本 {UpdateChecker.CurrentVersionText}");
+                if (manual)
+                {
+                    ShowBalloon(
+                        "已是最新版本",
+                        $"划词译 {UpdateChecker.CurrentVersionText} 已是最新版本。",
+                        ToolTipIcon.Info);
+                }
+
+                return;
+            }
+
+            _updateUrl = update.ReleaseUrl;
+            _updateItem.Text = $"查看新版本 {update.LatestTag}…";
+            Log.Info($"检查更新：发现 {update.LatestTag}，当前 {UpdateChecker.CurrentVersionText}");
+            ShowBalloon(
+                "发现新版本 " + update.LatestTag,
+                $"当前 {UpdateChecker.CurrentVersionText}，点击这条通知查看更新。",
+                ToolTipIcon.Info,
+                isUpdate: true);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+            Log.Error("检查更新超时");
+            if (manual)
+            {
+                ShowBalloon(
+                    "检查更新超时",
+                    "连接 GitHub 超时，请检查网络后再试。",
+                    ToolTipIcon.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("检查更新失败", ex);
+            if (manual)
+            {
+                ShowBalloon(
+                    "检查更新失败",
+                    "无法获取版本信息，请检查网络后再试。",
+                    ToolTipIcon.Warning);
+            }
+        }
+        finally
+        {
+            _checkingUpdates = false;
+            if (!_lifetime.IsCancellationRequested)
+            {
+                _updateItem.Enabled = true;
+                if (_updateUrl is null)
+                {
+                    _updateItem.Text = "检查更新…";
+                }
+            }
+        }
+    }
+
+    private static void OpenUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.Error("更新链接无效：" + url);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = uri.AbsoluteUri,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Error("打开更新页面失败", ex);
+        }
+    }
+
     private string BuildMeta(string? detectedSource, string? provider = null)
     {
         string source = detectedSource ?? _settings.SourceLang;
@@ -365,13 +504,17 @@ internal sealed class TrayContext : ApplicationContext
         }
     }
 
-    private void ShowBalloon(string title, string text, ToolTipIcon icon)
+    private void ShowBalloon(string title, string text, ToolTipIcon icon, bool isUpdate = false)
     {
+        _updateBalloonPending = isUpdate;
         _tray.ShowBalloonTip(4500, title, text, icon);
     }
 
     private void ExitApp()
     {
+        _lifetime.Cancel();
+        _updateTimer.Stop();
+        _updateTimer.Dispose();
         _cts?.Cancel();
         _tray.Visible = false;
         _tray.Dispose();

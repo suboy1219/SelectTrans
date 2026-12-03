@@ -16,6 +16,7 @@ Select text in any Windows application, press a hotkey, and get an instant trans
 - Text capture through simulated `Ctrl+C`, with best-effort clipboard restore
 - MyMemory works without a key; custom translation endpoints are supported
 - Tray app with Translate Clipboard, Pause Hotkey, and Start with Windows
+- Checks GitHub for a newer release at startup and notifies you from the tray
 
 ## Screenshots
 
@@ -91,6 +92,7 @@ Configuration and logs are stored in `%APPDATA%\SelectTrans\`:
 ## Privacy
 
 - SelectTrans contains no telemetry, analytics reporting, or cloud sync.
+- At startup, SelectTrans requests the latest version information from GitHub. It does not send translated text, settings, or a device identifier.
 - Selected text is sent only to the translation endpoint you configure, and only when you trigger a translation.
 - The API key is stored in plain text in the local `settings.json`. Do not share the file or screenshots that contain the key.
 - Text capture briefly writes the selection to the Windows clipboard. Clipboard History may retain it; use a local translation service if this is a concern.
@@ -157,6 +159,7 @@ HotkeyManager.cs        Global hotkey registration
 GlobalHooks.cs          Esc/click-outside handling
 NativeMethods.cs        Win32 P/Invoke
 StartupManager.cs       Per-user startup entry
+UpdateChecker.cs        GitHub release version check
 Theme.cs                UI colors and popup themes
 Translation/            Translation provider implementations
 UI/PopupForm.cs         Floating translation card

@@ -14,6 +14,7 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 - 通过模拟 `Ctrl+C` 读取选区，并可恢复原剪贴板内容
 - 接口地址留空时使用 MyMemory 免费接口，也可填写自己的翻译接口
 - 托盘常驻，支持翻译剪贴板、暂停热键和随 Windows 自动启动
+- 启动后自动检查 GitHub 上的新版本，发现更新时通过托盘通知提示
 
 ## 效果图
 
@@ -89,6 +90,7 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 ## 隐私说明
 
 - 程序不包含遥测、统计上报或云同步。
+- 启动后会向 GitHub 请求一次最新版本信息用于更新检查，不发送翻译内容、配置或设备标识。
 - 只有在触发翻译时，才会把选中文字发送到你配置的翻译接口。
 - API Key 以明文保存在本机 `settings.json` 中，请勿分享该文件或包含密钥的截图。
 - 取词会短暂使用系统剪贴板，Windows 剪贴板历史可能保留选中的文字；介意时请使用本地翻译服务。
@@ -153,6 +155,7 @@ HotkeyManager.cs        全局热键注册
 GlobalHooks.cs          Esc / 点击窗外关闭
 NativeMethods.cs        Win32 P/Invoke
 StartupManager.cs       当前用户开机启动项
+UpdateChecker.cs        GitHub Release 版本检测
 Theme.cs                界面颜色与翻译弹窗主题
 Translation/            各翻译服务实现
 UI/PopupForm.cs         悬浮翻译卡片
