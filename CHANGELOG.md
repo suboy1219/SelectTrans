@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 0.1.2 — 2026-12-03
+
+- 新增启动时新版本检测：从 GitHub Release 获取最新版本，发现更新后通过托盘通知提示，点击即可打开发布页。
+- 托盘菜单新增「检查更新」，支持手动检查，并提示已是最新、超时或检查失败。
+- 更新检查在后台执行，不阻塞启动；自动检查失败时只记录日志。
+- 更新中英文 README 的功能与隐私说明。
+
+Added startup update checks against GitHub Releases. When a newer version is available, a tray notification links to the release page. The tray menu also includes a manual **Check for updates** action with up-to-date, timeout, and failure feedback. Update checks run in the background without delaying startup, and automatic check failures are only written to the log.
+
 ## 0.1.1 — 2026-12-01
 
 首次 GitHub Release，包含当前应用功能与中英文宣传素材。
