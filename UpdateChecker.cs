@@ -4,7 +4,7 @@ internal sealed record UpdateInfo(Version LatestVersion, string LatestTag, strin
 
 internal static class UpdateChecker
 {
-    private const string RepositoryUrl = "https://github.com/suboy1219/SelectTrans";
+    internal const string RepositoryUrl = "https://github.com/suboy1219/SelectTrans";
     private const string LatestReleaseUrl = RepositoryUrl + "/releases/latest";
     private const string ReleaseTagUrl = RepositoryUrl + "/releases/tag/";
 
