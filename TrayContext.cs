@@ -48,6 +48,10 @@ internal sealed class TrayContext : ApplicationContext
         _updateItem = new ToolStripMenuItem("检查更新…");
         _updateItem.Click += (_, _) => BeginInvokeUi(OnUpdateMenuClick);
         _menu.Items.Add(_updateItem);
+        var help = new ToolStripMenuItem("帮助");
+        help.DropDownItems.Add("使用说明", null, (_, _) => OpenUrl(UpdateChecker.RepositoryUrl + "#readme"));
+        help.DropDownItems.Add("GitHub 项目主页", null, (_, _) => OpenUrl(UpdateChecker.RepositoryUrl));
+        _menu.Items.Add(help);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add("退出", null, (_, _) => BeginInvokeUi(ExitApp));
 
