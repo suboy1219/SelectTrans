@@ -243,7 +243,7 @@ internal sealed class PopupForm : Form
         _copyButton.Enabled = false;
         ApplyLayout();
         ShowPopup();
-        _hintTimer.Interval = 2400;
+        _hintTimer.Interval = 3600;
         _hintTimer.Start();
     }
 

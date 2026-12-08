@@ -1,22 +1,37 @@
+using System.Net;
+
 namespace SelectTrans;
 
-internal sealed record UpdateInfo(Version LatestVersion, string LatestTag, string ReleaseUrl);
+internal enum UpdateStatus
+{
+    UpdateAvailable,
+    UpToDate,
+    NoRelease
+}
+
+internal sealed record UpdateCheckResult(
+    UpdateStatus Status,
+    Version CurrentVersion,
+    Version? LatestVersion,
+    string? LatestTag,
+    string? ReleaseUrl);
 
 internal static class UpdateChecker
 {
     internal const string RepositoryUrl = "https://github.com/suboy1219/SelectTrans";
     private const string LatestReleaseUrl = RepositoryUrl + "/releases/latest";
     private const string ReleaseTagUrl = RepositoryUrl + "/releases/tag/";
+    private const string ReleaseTagPath = "/suboy1219/SelectTrans/releases/tag/";
 
     public static Version CurrentVersion { get; } =
         typeof(UpdateChecker).Assembly.GetName().Version ?? new Version(0, 0);
 
     public static string CurrentVersionText => CurrentVersion.ToString(3);
 
-    public static Task<UpdateInfo?> CheckAsync(CancellationToken ct)
+    public static Task<UpdateCheckResult> CheckAsync(CancellationToken ct)
         => CheckAsync(CurrentVersion, ct);
 
-    internal static async Task<UpdateInfo?> CheckAsync(Version current, CancellationToken ct)
+    internal static async Task<UpdateCheckResult> CheckAsync(Version current, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Head, LatestReleaseUrl);
         request.Headers.UserAgent.ParseAdd("SelectTrans/" + CurrentVersionText);
@@ -27,27 +42,47 @@ internal static class UpdateChecker
             HttpCompletionOption.ResponseHeadersRead,
             ct).ConfigureAwait(false);
 
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return NoRelease(current);
+        }
+
         if (!response.IsSuccessStatusCode)
         {
             throw new HttpRequestException(
                 $"GitHub 返回 {(int)response.StatusCode} {response.ReasonPhrase}");
         }
 
-        if (!TryParseTag(response.RequestMessage?.RequestUri, out string tag, out Version latest))
+        if (!TryGetReleaseTag(response.RequestMessage?.RequestUri, out string tag))
         {
-            return null;
+            // GitHub redirects /releases/latest to /releases when no stable release exists.
+            return NoRelease(current);
         }
 
-        return latest > current
-            ? new UpdateInfo(latest, tag, ReleaseTagUrl + Uri.EscapeDataString(tag))
-            : null;
+        if (!TryParseVersion(tag, out Version latest))
+        {
+            throw new InvalidDataException($"无法识别发布版本号：{tag}");
+        }
+
+        if (latest > current)
+        {
+            return new UpdateCheckResult(
+                UpdateStatus.UpdateAvailable,
+                current,
+                latest,
+                tag,
+                ReleaseTagUrl + Uri.EscapeDataString(tag));
+        }
+
+        return new UpdateCheckResult(UpdateStatus.UpToDate, current, latest, tag, null);
     }
 
-    private static bool TryParseTag(Uri? uri, out string tag, out Version version)
+    private static UpdateCheckResult NoRelease(Version current) =>
+        new(UpdateStatus.NoRelease, current, null, null, null);
+
+    private static bool TryGetReleaseTag(Uri? uri, out string tag)
     {
         tag = "";
-        version = new Version(0, 0);
-        const string releaseMarker = "/releases/tag/";
         if (uri is null
             || !uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
             || !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
@@ -56,14 +91,13 @@ internal static class UpdateChecker
         }
 
         string path = uri.AbsolutePath.TrimEnd('/');
-        int markerIndex = path.IndexOf(releaseMarker, StringComparison.OrdinalIgnoreCase);
-        if (markerIndex < 0)
+        if (!path.StartsWith(ReleaseTagPath, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        tag = Uri.UnescapeDataString(path[(markerIndex + releaseMarker.Length)..]);
-        return tag.Length > 0 && TryParseVersion(tag, out version);
+        tag = Uri.UnescapeDataString(path[ReleaseTagPath.Length..]);
+        return tag.Length > 0;
     }
 
     private static bool TryParseVersion(string tag, out Version version)
@@ -75,13 +109,14 @@ internal static class UpdateChecker
             text = text[1..];
         }
 
-        int suffix = text.IndexOfAny(['-', '+']);
-        if (suffix >= 0)
+        int buildMetadata = text.IndexOf('+');
+        if (buildMetadata >= 0)
         {
-            text = text[..suffix];
+            text = text[..buildMetadata];
         }
 
-        if (!Version.TryParse(text, out Version? parsed) || parsed is null)
+        if (text.Length == 0 || text.Contains('-') ||
+            !Version.TryParse(text, out Version? parsed) || parsed is null)
         {
             return false;
         }

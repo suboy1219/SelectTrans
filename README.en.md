@@ -13,10 +13,10 @@ Select text in any Windows application, press a hotkey, and get an instant trans
 - Four popup themes: Dark, Light, Warm Paper, and Mist Blue
 - Non-activating floating card; close with `Esc` or by clicking outside
 - Automatic source-language detection and selectable target language
-- Text capture through simulated `Ctrl+C`, with best-effort clipboard restore
+- Selection capture through UI Automation first, with simulated `Ctrl+C` and best-effort clipboard restore as fallback
 - MyMemory works without a key; custom translation endpoints are supported
 - Tray app with Translate Clipboard, Pause Hotkey, and Start with Windows
-- Checks GitHub for a newer release at startup and notifies you from the tray
+- Checks GitHub for a newer release at startup (can be disabled in Settings) and notifies you from the tray
 
 ## Screenshots
 
@@ -42,14 +42,14 @@ Select text in any Windows application, press a hotkey, and get an instant trans
 
 ## Quick Start
 
-1. Download `SelectTrans-v0.1.1-win-x64.zip` from [Releases](https://github.com/suboy1219/SelectTrans/releases/latest), extract it, and run `SelectTrans.exe`. A blue **译** icon appears in the notification area. This package includes the runtime; no .NET installation is required. You can also build from source as described below.
+1. Download the latest Windows x64 package from [Releases](https://github.com/suboy1219/SelectTrans/releases/latest) (use the file name shown there), extract it, and run `SelectTrans.exe`. A blue **译** icon appears in the notification area. The self-contained package needs no .NET installation. You can also build from source as described below.
 2. Select text in a browser, Word, Notepad, or another application.
 3. Press `Ctrl+Alt+T`; the translation appears near the cursor.
 4. Right-click the tray icon and choose **设置** (Settings) to configure the endpoint, languages, hotkey, theme, and start-up behavior.
 
 The first run uses the public **MyMemory** endpoint without a key. Its free quota is limited, so a dedicated translation endpoint is recommended for regular use.
 
-The smaller `SelectTrans-v0.1.1-win-x64-framework-dependent.zip` requires .NET 10 Desktop Runtime. Use the attached `SHA256SUMS.txt` to verify downloads. See [CHANGELOG.md](CHANGELOG.md) for release history.
+The smaller framework-dependent package requires .NET 10 Desktop Runtime. Use the attached `SHA256SUMS.txt` to verify downloads. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Translation Endpoint
 
@@ -80,8 +80,9 @@ Official documentation: <https://fanyi-api.baidu.com/doc/21>
 | Target language | Simplified Chinese by default |
 | Hotkey | Must include at least one of Ctrl, Alt, Shift, or Win |
 | Show source | Displays the full source text to the left of the translation |
-| Restore clipboard | Best-effort restoration of the previous clipboard contents |
+| Restore clipboard | Best-effort restoration of the previous clipboard contents when falling back to Ctrl+C |
 | Start with Windows | Starts in the tray after sign-in; unchecking removes the startup entry |
+| Check for updates on startup | Enabled by default; manual checks remain available when disabled |
 | Popup theme | Dark (default), Light, Warm Paper, or Mist Blue |
 
 Configuration and logs are stored in `%APPDATA%\SelectTrans\`:
@@ -95,7 +96,7 @@ Configuration and logs are stored in `%APPDATA%\SelectTrans\`:
 - At startup, SelectTrans requests the latest version information from GitHub. It does not send translated text, settings, or a device identifier.
 - Selected text is sent only to the translation endpoint you configure, and only when you trigger a translation.
 - The API key is stored in plain text in the local `settings.json`. Do not share the file or screenshots that contain the key.
-- Text capture briefly writes the selection to the Windows clipboard. Clipboard History may retain it; use a local translation service if this is a concern.
+- When falling back to Ctrl+C, text capture briefly writes the selection to the Windows clipboard. Clipboard History may retain it; use a local translation service if this is a concern.
 - Routine logs contain status events and character counts. Endpoint errors may include server-provided details, so review the log before sharing it.
 - Every screenshot in this README uses synthetic demo content and an empty configuration. No real user data is included.
 
@@ -130,8 +131,8 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=
 ## Known Limitations
 
 - **Elevated windows**: Windows UIPI blocks synthetic keystrokes from a normal process to elevated windows. Run SelectTrans as administrator when required.
-- **Applications that ignore Ctrl+C**: Some games, terminals, remote desktops, and custom controls do not expose their selection. Copy manually first, then use **Translate Clipboard** from the tray menu.
-- **Clipboard history**: Capturing a selection briefly places it on the system clipboard, where Windows Clipboard History may retain it.
+- **Applications that ignore Ctrl+C**: Some games, terminals, remote desktops, and custom controls do not expose their selection. If the app also lacks an accessible selection, copy manually first, then use **Translate Clipboard** from the tray menu.
+- **Clipboard history**: When falling back to Ctrl+C, capturing a selection briefly places it on the system clipboard, where Windows Clipboard History may retain it.
 - **Clipboard restore is best-effort**: Complex formats such as images and files may not always be restored perfectly.
 - **Mixed-DPI monitors**: The popup can be slightly offset when moving between monitors with different scale factors.
 - **Network access**: Most translation services require an internet connection. Local models and self-hosted LibreTranslate are alternatives.
@@ -153,7 +154,8 @@ SelectTrans.exe --shot-popup .\popup.png
 SelectTrans.csproj
 Program.cs              Entry point, single instance, diagnostics
 TrayContext.cs          Tray menu, hotkey, translation workflow
-SelectionCapture.cs     Simulated copy, clipboard read, popup anchor
+SelectionCapture.cs     Capture workflow, clipboard fallback, popup anchor
+UiaSelectionReader.cs   Selection capture through UI Automation
 ClipboardSnapshot.cs    Clipboard backup and restore
 HotkeyManager.cs        Global hotkey registration
 GlobalHooks.cs          Esc/click-outside handling

@@ -99,7 +99,10 @@ internal sealed class TrayContext : ApplicationContext
         _updateTimer.Tick += (_, _) =>
         {
             _updateTimer.Stop();
-            _ = CheckForUpdatesAsync(manual: false);
+            if (_settings.CheckForUpdatesOnStartup)
+            {
+                _ = CheckForUpdatesAsync(manual: false);
+            }
         };
         _updateTimer.Start();
     }
@@ -158,7 +161,7 @@ internal sealed class TrayContext : ApplicationContext
                 case CaptureStatus.NoSelection:
                     _popup.ShowHint(
                         "没有检测到选中文字",
-                        $"先选中一段文字，再按 {_settings.Hotkey}。",
+                        $"先选中一段文字再按 {_settings.Hotkey}；若仍无效，请手动按 Ctrl+C，再用托盘菜单「翻译剪贴板」。",
                         anchor);
                     break;
                 case CaptureStatus.Empty:
@@ -379,6 +382,7 @@ internal sealed class TrayContext : ApplicationContext
         }
 
         _checkingUpdates = true;
+        _updateUrl = null;
         _updateItem.Enabled = false;
         _updateItem.Text = "正在检查更新…";
 
@@ -386,8 +390,22 @@ internal sealed class TrayContext : ApplicationContext
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
-            UpdateInfo? update = await UpdateChecker.CheckAsync(timeout.Token);
-            if (update is null)
+            UpdateCheckResult result = await UpdateChecker.CheckAsync(timeout.Token);
+            if (result.Status == UpdateStatus.NoRelease)
+            {
+                Log.Info("检查更新：GitHub 暂无正式发布版");
+                if (manual)
+                {
+                    ShowBalloon(
+                        "暂无正式发布版",
+                        "GitHub 上还没有可用的正式发布版。",
+                        ToolTipIcon.Info);
+                }
+
+                return;
+            }
+
+            if (result.Status == UpdateStatus.UpToDate)
             {
                 Log.Info($"检查更新：当前已是最新版本 {UpdateChecker.CurrentVersionText}");
                 if (manual)
@@ -401,11 +419,11 @@ internal sealed class TrayContext : ApplicationContext
                 return;
             }
 
-            _updateUrl = update.ReleaseUrl;
-            _updateItem.Text = $"查看新版本 {update.LatestTag}…";
-            Log.Info($"检查更新：发现 {update.LatestTag}，当前 {UpdateChecker.CurrentVersionText}");
+            _updateUrl = result.ReleaseUrl;
+            _updateItem.Text = $"查看新版本 {result.LatestTag}…";
+            Log.Info($"检查更新：发现 {result.LatestTag}，当前 {UpdateChecker.CurrentVersionText}");
             ShowBalloon(
-                "发现新版本 " + update.LatestTag,
+                "发现新版本 " + result.LatestTag,
                 $"当前 {UpdateChecker.CurrentVersionText}，点击这条通知查看更新。",
                 ToolTipIcon.Info,
                 isUpdate: true);
@@ -456,6 +474,24 @@ internal sealed class TrayContext : ApplicationContext
             || !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
         {
             Log.Error("更新链接无效：" + url);
+            MessageBox.Show(
+                "链接无效，无法打开：\r\n" + url,
+                "划词译",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        string path = uri.AbsolutePath.TrimEnd('/');
+        if (!path.Equals("/suboy1219/SelectTrans", StringComparison.OrdinalIgnoreCase) &&
+            !path.StartsWith("/suboy1219/SelectTrans/", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.Error("链接不属于当前项目：" + url);
+            MessageBox.Show(
+                "链接不属于当前项目，已取消打开：\r\n" + uri.AbsoluteUri,
+                "划词译",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return;
         }
 
@@ -470,6 +506,21 @@ internal sealed class TrayContext : ApplicationContext
         catch (Exception ex)
         {
             Log.Error("打开更新页面失败", ex);
+            string copied = "";
+            try
+            {
+                Clipboard.SetText(uri.AbsoluteUri);
+                copied = "\r\n\r\n链接已复制到剪贴板。";
+            }
+            catch
+            {
+            }
+
+            MessageBox.Show(
+                "无法打开浏览器，请手动访问：\r\n" + uri.AbsoluteUri + copied,
+                "划词译",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
     }
 

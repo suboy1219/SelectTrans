@@ -73,6 +73,22 @@ internal static class SelectionCapture
         CancellationToken ct)
     {
         Rectangle anchor = GetAnchor();
+        IntPtr foreground = NativeMethods.GetForegroundWindow();
+
+        string? uiaText = await TryReadSelectionViaUiaAsync(foreground, maxChars, ct);
+        ct.ThrowIfCancellationRequested();
+
+        if (!string.IsNullOrWhiteSpace(uiaText))
+        {
+            string normalizedUia = Normalize(uiaText, maxChars);
+            if (!string.IsNullOrWhiteSpace(normalizedUia))
+            {
+                Log.Info($"UIA 取词成功：{normalizedUia.Length} 字符");
+                return new CaptureResult(CaptureStatus.Success, normalizedUia, anchor);
+            }
+        }
+
+        Log.Info("UIA 未取到选区，回退 Ctrl+C");
 
         await WaitModifiersReleasedAsync(800, ct);
         ct.ThrowIfCancellationRequested();
@@ -105,6 +121,7 @@ internal static class SelectionCapture
 
         if (!clipboardChanged)
         {
+            Log.Info($"取词失败：前台进程 {GetProcessName(foreground)}");
             return new CaptureResult(CaptureStatus.NoSelection, Anchor: anchor);
         }
 
@@ -115,6 +132,47 @@ internal static class SelectionCapture
         }
 
         return new CaptureResult(CaptureStatus.Success, text, anchor);
+    }
+
+    private static async Task<string?> TryReadSelectionViaUiaAsync(
+        IntPtr foreground,
+        int maxChars,
+        CancellationToken ct)
+    {
+        var result = new TaskCompletionSource<string?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                result.TrySetResult(UiaSelectionReader.TryRead(foreground, maxChars));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("UIA 取词失败", ex);
+                result.TrySetResult(null);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "SelectTrans.UIA"
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+
+        Task completed = await Task.WhenAny(
+            result.Task,
+            Task.Delay(TimeSpan.FromMilliseconds(800), ct)).ConfigureAwait(false);
+
+        if (completed != result.Task)
+        {
+            ct.ThrowIfCancellationRequested();
+            Log.Info("UIA 取词超时");
+            return null;
+        }
+
+        return await result.Task.ConfigureAwait(false);
     }
 
     private static async Task WaitModifiersReleasedAsync(int timeoutMs, CancellationToken ct)
@@ -190,7 +248,12 @@ internal static class SelectionCapture
 
     private static string Normalize(string text, int maxChars)
     {
-        text = text.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        text = text
+            .Replace("\uFFFC", "", StringComparison.Ordinal)
+            .Replace('\u00A0', ' ')
+            .Replace("\r\n", "\n")
+            .Replace('\r', '\n')
+            .Trim();
         while (text.Contains("\n\n\n", StringComparison.Ordinal))
         {
             text = text.Replace("\n\n\n", "\n\n");
@@ -202,5 +265,20 @@ internal static class SelectionCapture
         }
 
         return text;
+    }
+
+    private static string GetProcessName(IntPtr window)
+    {
+        try
+        {
+            NativeMethods.GetWindowThreadProcessId(window, out uint processId);
+            return processId == 0
+                ? "unknown"
+                : Process.GetProcessById((int)processId).ProcessName;
+        }
+        catch
+        {
+            return "unknown";
+        }
     }
 }

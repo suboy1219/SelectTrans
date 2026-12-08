@@ -41,6 +41,7 @@ internal sealed class SettingsForm : Form
     private CheckBox _showSource = null!;
     private CheckBox _restoreClipboard = null!;
     private CheckBox _startWithWindows = null!;
+    private CheckBox _checkForUpdates = null!;
     private Label _note = null!;
 
     private Panel _footer = null!;
@@ -273,7 +274,7 @@ internal sealed class SettingsForm : Form
 
         _restoreClipboard = new CheckBox
         {
-            Text = "翻译后恢复剪贴板内容",
+            Text = "Ctrl+C 取词后恢复剪贴板内容",
             Checked = _draft.RestoreClipboard,
             AutoSize = true,
             FlatStyle = FlatStyle.Flat,
@@ -295,8 +296,20 @@ internal sealed class SettingsForm : Form
             Cursor = Cursors.Hand
         };
 
+        _checkForUpdates = new CheckBox
+        {
+            Text = "启动时自动检查更新（仍可手动检查）",
+            Checked = _draft.CheckForUpdatesOnStartup,
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Theme.Card,
+            ForeColor = Theme.Text,
+            Font = Theme.UiFont(9.5f),
+            Cursor = Cursors.Hand
+        };
+
         _note = MakeLabel(
-            "取词方式是模拟 Ctrl+C，个别程序（以管理员身份运行的窗口、部分游戏和终端）可能取不到。",
+            "取词会优先通过 UI Automation 读取选区，读不到时再模拟 Ctrl+C；个别程序（以管理员身份运行的窗口、部分游戏和终端）可能取不到。",
             Theme.Muted,
             Theme.UiFont(8.5f),
             Theme.Card);
@@ -309,6 +322,7 @@ internal sealed class SettingsForm : Form
         _behaviorCard.Controls.Add(_showSource);
         _behaviorCard.Controls.Add(_restoreClipboard);
         _behaviorCard.Controls.Add(_startWithWindows);
+        _behaviorCard.Controls.Add(_checkForUpdates);
         _behaviorCard.Controls.Add(_note);
         _content.Controls.Add(_behaviorCard);
     }
@@ -514,7 +528,10 @@ internal sealed class SettingsForm : Form
         cy += _restoreClipboard.Height + S(10);
 
         _startWithWindows.Location = new Point(pad, cy);
-        cy += _startWithWindows.Height + S(16);
+        cy += _startWithWindows.Height + S(10);
+
+        _checkForUpdates.Location = new Point(pad, cy);
+        cy += _checkForUpdates.Height + S(16);
 
         _note.MaximumSize = new Size(inner, 0);
         _note.Location = new Point(pad, cy);
@@ -595,6 +612,7 @@ internal sealed class SettingsForm : Form
         _draft.ShowSource = _showSource.Checked;
         _draft.RestoreClipboard = _restoreClipboard.Checked;
         _draft.StartWithWindows = _startWithWindows.Checked;
+        _draft.CheckForUpdatesOnStartup = _checkForUpdates.Checked;
     }
 
     private void OnSaveClick(object? sender, EventArgs e)

@@ -14,6 +14,7 @@ public sealed class AppSettings
     public bool ShowSource { get; set; } = true;
     public bool RestoreClipboard { get; set; } = true;
     public bool StartWithWindows { get; set; } = true;
+    public bool CheckForUpdatesOnStartup { get; set; } = true;
     public string PopupThemeId { get; set; } = "dark";
     public int MaxChars { get; set; } = 3000;
 

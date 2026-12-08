@@ -1,5 +1,21 @@
 # 更新日志 / Changelog
 
+## 0.1.4 — 2026-12-08
+
+- 设置页新增“启动时自动检查更新”；关闭后不再后台请求，仍可从托盘手动检查。
+- 更新检测区分“暂无正式发布版”和“已是最新”，不再把没有 Release 误报为最新。
+- 打开 GitHub 页面失败时显示完整链接并复制到剪贴板；只允许打开本项目地址。
+- 保留帮助菜单中的使用说明和 GitHub 项目主页。
+- 取词优先通过 UI Automation 读取选区，修复豆包浏览器等 Ctrl+C 取词不生效的程序无法划词翻译的问题；读取失败时仍回退 Ctrl+C。
+
+Added a **Check for updates on startup** setting. When disabled, no background request is made and the tray's manual check remains available. Update checks now distinguish "no stable release" from "up to date". If the browser cannot open a GitHub link, the full URL is shown and copied to the clipboard; only this project's GitHub URLs are allowed. The Help menu keeps the usage guide and GitHub project link. Selection capture now prefers UI Automation and falls back to simulated Ctrl+C, fixing capture failures in browsers such as Doubao when Ctrl+C does not work.
+
+## 0.1.3 — 2026-12-06
+
+- 帮助菜单新增“GitHub 项目主页”，保留使用说明和检查更新入口。
+
+Added a direct GitHub project link in Help while keeping the usage guide and update check.
+
 ## 0.1.2 — 2026-12-03
 
 - 新增启动时新版本检测：从 GitHub Release 获取最新版本，发现更新后通过托盘通知提示，点击即可打开发布页。

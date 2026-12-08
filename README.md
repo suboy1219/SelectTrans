@@ -11,10 +11,10 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 - 深色、浅色、暖纸、雾蓝四套翻译弹窗主题
 - 取词不打断当前操作；`Esc`、点击窗外或切换翻译时关闭
 - 自动识别源语言，目标语言可选
-- 通过模拟 `Ctrl+C` 读取选区，并可恢复原剪贴板内容
+- 优先通过 UI Automation 直接读取选区，兼容豆包浏览器等 `Ctrl+C` 取词不生效的程序；读不到时回退模拟 `Ctrl+C`
 - 接口地址留空时使用 MyMemory 免费接口，也可填写自己的翻译接口
 - 托盘常驻，支持翻译剪贴板、暂停热键和随 Windows 自动启动
-- 启动后自动检查 GitHub 上的新版本，发现更新时通过托盘通知提示
+- 启动后自动检查 GitHub 上的新版本，可在设置中关闭；发现更新时通过托盘通知提示
 
 ## 效果图
 
@@ -40,14 +40,14 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/suboy1219/SelectTrans/releases/latest) 下载 `SelectTrans-v0.1.1-win-x64.zip`，解压并运行 `SelectTrans.exe`，托盘会出现蓝色「译」图标。此版本自带运行时，无需安装 .NET。也可按下方说明自行构建。
+1. 从 [Releases](https://github.com/suboy1219/SelectTrans/releases/latest) 下载最新的 Windows x64 包（文件名以发布页为准），解压并运行 `SelectTrans.exe`，托盘会出现蓝色「译」图标。自带运行时的版本无需安装 .NET。也可按下方说明自行构建。
 2. 在浏览器、Word、记事本等任意应用中选中一段文字。
 3. 按 `Ctrl+Alt+T`，译文会显示在鼠标旁。
 4. 右键托盘图标 →「设置」，可配置接口、语言、热键、主题和开机启动。
 
 第一次启动默认使用 **MyMemory** 公共接口，不需要 Key。它的免费额度有限，长期使用建议换成自己的翻译接口。
 
-体积更小的 `SelectTrans-v0.1.1-win-x64-framework-dependent.zip` 需要安装 .NET 10 Desktop Runtime。发布附件中的 `SHA256SUMS.txt` 可用于校验下载文件。版本记录见 [CHANGELOG.md](CHANGELOG.md)。
+体积更小的 framework-dependent 包需要安装 .NET 10 Desktop Runtime。发布附件中的 `SHA256SUMS.txt` 可用于校验下载文件。版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 翻译接口
 
@@ -78,8 +78,9 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 | 目标语言 | 默认简体中文 |
 | 唤起热键 | 至少包含一个 Ctrl / Alt / Shift / Win 修饰键 |
 | 显示原文 | 在译文左侧并排显示完整原文，两侧高度一致 |
-| 恢复剪贴板 | 取词后尽力恢复原来的剪贴板内容 |
+| 恢复剪贴板 | 使用 Ctrl+C 回退取词时，尽力恢复原来的剪贴板内容 |
 | 随 Windows 自动启动 | 登录后自动在托盘启动；取消勾选会移除启动项 |
+| 启动时自动检查更新 | 默认开启；关闭后仍可从托盘手动检查 |
 | 翻译弹窗主题 | 深色（默认）、浅色、暖纸、雾蓝 |
 
 配置和日志位于 `%APPDATA%\SelectTrans\`：
@@ -93,7 +94,7 @@ Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标
 - 启动后会向 GitHub 请求一次最新版本信息用于更新检查，不发送翻译内容、配置或设备标识。
 - 只有在触发翻译时，才会把选中文字发送到你配置的翻译接口。
 - API Key 以明文保存在本机 `settings.json` 中，请勿分享该文件或包含密钥的截图。
-- 取词会短暂使用系统剪贴板，Windows 剪贴板历史可能保留选中的文字；介意时请使用本地翻译服务。
+- 回退到 Ctrl+C 取词时会短暂使用系统剪贴板，Windows 剪贴板历史可能保留选中的文字；介意时请使用本地翻译服务。
 - 日常日志记录运行状态和字符数量；接口报错时可能包含服务端错误详情，分享日志前请先检查。
 - README 中的效果图全部使用虚构示例文本和空配置，不包含真实用户数据。
 
@@ -126,8 +127,8 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:PublishSingleFile=
 ## 已知限制
 
 - **管理员权限窗口**：Windows 的 UIPI 会阻止普通程序向提权窗口发送按键。需要对这类窗口取词时，请以管理员身份运行本程序。
-- **不响应 Ctrl+C 的程序**：部分游戏、终端、远程桌面和特殊控件可能取不到。可先手动 `Ctrl+C`，再用托盘菜单「翻译剪贴板」。
-- **剪贴板历史**：取词过程中选中的内容会短暂进入系统剪贴板，可能被 Win+V 历史记录。
+- **不响应 Ctrl+C 的程序**：部分游戏、终端、远程桌面和特殊控件可能取不到；若程序也没有暴露可访问的选区，请先手动 `Ctrl+C`，再用托盘菜单「翻译剪贴板」。
+- **剪贴板历史**：回退到 Ctrl+C 取词时，选中的内容会短暂进入系统剪贴板，可能被 Win+V 历史记录。
 - **剪贴板恢复是尽力而为**：图片、文件等复杂格式在少数程序中可能无法完整恢复。
 - **多屏不同缩放**：不同 DPI 的显示器之间可能有轻微定位偏差。
 - **网络**：除本地模型和自建 LibreTranslate 外，通常需要联网。
@@ -149,7 +150,8 @@ SelectTrans.exe --shot-popup .\popup.png
 SelectTrans.csproj
 Program.cs              入口、单实例、自检模式
 TrayContext.cs          托盘、热键、翻译流程调度
-SelectionCapture.cs     模拟复制、读取剪贴板和锚点定位
+SelectionCapture.cs     取词调度、剪贴板回退和锚点定位
+UiaSelectionReader.cs   通过 UI Automation 读取选区
 ClipboardSnapshot.cs    剪贴板备份与恢复
 HotkeyManager.cs        全局热键注册
 GlobalHooks.cs          Esc / 点击窗外关闭
