@@ -93,7 +93,7 @@ Configuration and logs are stored in `%APPDATA%\SelectTrans\`:
 ## Privacy
 
 - SelectTrans contains no telemetry, analytics reporting, or cloud sync.
-- At startup, SelectTrans requests the latest version information from GitHub. It does not send translated text, settings, or a device identifier.
+- By default, SelectTrans requests the latest version information from GitHub at startup; this can be disabled in Settings, after which it contacts GitHub only for manual checks. It does not send translated text, settings, or a device identifier.
 - Selected text is sent only to the translation endpoint you configure, and only when you trigger a translation.
 - The API key is stored in plain text in the local `settings.json`. Do not share the file or screenshots that contain the key.
 - When falling back to Ctrl+C, text capture briefly writes the selection to the Windows clipboard. Clipboard History may retain it; use a local translation service if this is a concern.
