@@ -1,5 +1,7 @@
 # SelectTrans
 
+**Project website:** [English](https://suboy1219.github.io/suboy/en/tools/select-trans/) · [简体中文](https://suboy1219.github.io/suboy/tools/select-trans/)
+
 [简体中文](README.md) | **English**
 
 Select text in any Windows application, press a hotkey, and get an instant translation in a floating card next to the cursor. The card does not steal focus and supports side-by-side source/translation views, synchronized scrolling, and four popup themes.
