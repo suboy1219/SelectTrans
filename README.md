@@ -1,5 +1,7 @@
 # 划词译 (SelectTrans)
 
+**SelectTrans is a Windows selected-text translator with a global hotkey, a floating bilingual translation popup, synchronized scrolling and configurable translation services.**
+
 **简体中文** | [English](README.en.md)
 
 Windows 任意应用中选中文字，按下热键，译文就会出现在鼠标旁的悬浮卡片中。卡片不抢焦点，支持原文/译文左右对照、同步滚动和四套主题。
