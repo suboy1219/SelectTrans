@@ -1,5 +1,7 @@
 # 划词译 (SelectTrans)
 
+**项目介绍 / Project website:** [简体中文](https://suboy1219.github.io/suboy/tools/select-trans/) · [English](https://suboy1219.github.io/suboy/en/tools/select-trans/)
+
 **SelectTrans is a Windows selected-text translator with a global hotkey, a floating bilingual translation popup, synchronized scrolling and configurable translation services.**
 
 **简体中文** | [English](README.en.md)
